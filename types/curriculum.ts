@@ -1,4 +1,5 @@
 import type { OHLCVCandle, ChartAnnotation, IndicatorConfig, ExpectedMark } from "./chart";
+import type { SimulatorScenario } from "@/lib/simulator-data";
 
 export type Difficulty = "easy" | "medium" | "advanced" | "professional";
 
@@ -48,6 +49,7 @@ export interface Lesson {
   exercise: ChartExercise;
   xpReward: number;
   order: number;
+  simulatorScenario?: SimulatorScenario;
 }
 
 export interface Stage {

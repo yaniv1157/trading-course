@@ -6,6 +6,8 @@ import {
   generateBasicCandleData,
   generateVWAPBounceData,
   generateSupportBounceData,
+  generateFibonacciRetracementData,
+  generateATRData,
 } from "@/lib/chart-data-gen";
 
 export const stage02Lessons: Lesson[] = [
@@ -483,5 +485,155 @@ export const stage02Lessons: Lesson[] = [
     },
     xpReward: 30,
     order: 10,
+  },
+  {
+    id: "les-36",
+    stageId: "stage-02",
+    number: 36,
+    title: "פיבונאצ'י",
+    titleEnglish: "Fibonacci Retracement",
+    estimatedMinutes: 18,
+    difficulty: "medium",
+    theory: [
+      {
+        type: "text",
+        content:
+          "פיבונאצ'י הוא כלי שמצייר רמות אחוז מהתנועה הגדולה האחרונה — 23.6%, 38.2%, 50%, 61.8%, 78.6%. אלו המקומות שבהם המחיר 'אוהב' לעצור ולהיפוך בזמן Pullback.",
+      },
+      {
+        type: "term",
+        content:
+          "Retracement — כשהמחיר חוזר אחורה חלק מהדרך שעלה (או ירד). פיבונאצ'י מנבא איפה הוא עשוי לעצור.",
+        termEnglish: "Fibonacci Retracement",
+      },
+      {
+        type: "highlight",
+        content:
+          "הרמות הכי חזקות: 38.2% ו-61.8% — אלו 'מגנטים' שהמחיר נמשך אליהם. בשוק Bull חזק, Pullback לרוב עוצר ב-38.2%. בשוק חלש יותר — ב-61.8%.",
+      },
+      {
+        type: "list",
+        content: "איך מציירים פיבונאצ'י?",
+        items: [
+          "1. מוצאים את תחילת התנועה הגדולה (Swing Low)",
+          "2. מוצאים את סוף התנועה הגדולה (Swing High)",
+          "3. ב-TradingView: לוחצים על Fib Retracement ומסמנים מהנמוך לגבוה",
+          "4. הכלי מצייר אוטומטית את כל הרמות",
+          "5. רמות עם ווליום גבוה = חזקות יותר",
+        ],
+      },
+      {
+        type: "tip",
+        content:
+          "ב-Day Trading: משתמשים בפיבונאצ'י על גרף 5 דקות לזהות כניסה ב-Pullback. ב-Swing Trading: גרף יומי או שעתי לזיהוי יעדים ותמיכות.",
+      },
+      {
+        type: "warning",
+        content:
+          "פיבונאצ'י הוא כלי עזר — לא ניבוי מדויק. תמיד לחכות לאישור (נר היפוך, ווליום) לפני כניסה ברמת פיבונאצ'י.",
+      },
+    ],
+    chartDemo: {
+      title: "פיבונאצ'י על Pullback",
+      description:
+        "המחיר עלה חזק, חזר ל-61.8% Fib ואז המשיך למעלה. שים לב איך הרמה פעלה כ-Support.",
+      chartData: generateFibonacciRetracementData(),
+      annotations: [
+        { type: "label", fromIndex: 8, priceLevel: 115, label: "Swing High" },
+        { type: "support-line", priceLevel: 107, label: "61.8% Fib" },
+        { type: "label", fromIndex: 25, priceLevel: 108, label: "קפיצה מ-61.8%" },
+        { type: "arrow-up", fromIndex: 28, priceLevel: 109, label: "כניסה" },
+      ],
+    },
+    exercise: {
+      id: "ex-36",
+      instructions:
+        "המחיר עשה Pullback. סמן נקודת כניסה (Entry) ליד רמת ה-61.8% Fib, ו-Stop Loss מתחת לרמת ה-78.6%.",
+      chartData: generateFibonacciRetracementData(),
+      expectedMarks: [
+        { type: "entry", candleIndex: 28, priceLevel: 108, tolerance: 2, indexTolerance: 5 },
+        { type: "stop-loss", candleIndex: 28, priceLevel: 105, tolerance: 2, indexTolerance: 8 },
+      ],
+      hints: [
+        "חפש את האזור שבו המחיר ירד לאחר עלייה חזקה — שם צייר פיבונאצ'י. הכניסה היא ברמת 61.8%",
+      ],
+      passingScore: 5,
+    },
+    xpReward: 35,
+    order: 36,
+  },
+  {
+    id: "les-37",
+    stageId: "stage-02",
+    number: 37,
+    title: "ATR — ממוצע טווח אמיתי",
+    titleEnglish: "ATR – Average True Range",
+    estimatedMinutes: 14,
+    difficulty: "medium",
+    theory: [
+      {
+        type: "text",
+        content:
+          "ATR — Average True Range — מודד כמה המניה זזה בממוצע ביום. אם ATR = $2, המניה זזה בממוצע $2 ביום. זה קריטי לחישוב Stop Loss ריאלי.",
+      },
+      {
+        type: "term",
+        content:
+          "ATR — הממוצע של הטווח האמיתי של הנרות בתקופה מסוימת (בדרך כלל 14 נרות). 'טווח אמיתי' = המרחק בין High ל-Low, תוך התחשבות בגאפים.",
+        termEnglish: "ATR – Average True Range",
+      },
+      {
+        type: "highlight",
+        content:
+          "שימוש מרכזי: Stop Loss = כניסה מינוס 1.5 עד 2 כפול ATR. לדוגמה: קנית ב-$50, ATR = $1.5 → Stop Loss ב-$47.75 (50 - 1.5×1.5). זה עוצר אותך מלצאת מוקדם מדי מרעש שוק.",
+      },
+      {
+        type: "list",
+        content: "עוד שימושים של ATR:",
+        items: [
+          "Position Sizing: קנה פחות מניות כשה-ATR גבוה (תנודתיות גבוהה)",
+          "יעד רווח: Take Profit = 2-3 כפול ATR מהכניסה",
+          "הגדרת מניה 'חיה': ATR גבוה = מניה תנודתית = יותר הזדמנויות ויותר סיכון",
+          "השוואת מניות: ATR% = ATR חלקי מחיר × 100 — נותן אחוז יחסי",
+        ],
+      },
+      {
+        type: "tip",
+        content:
+          "ב-TradingView: הוסף ATR דרך Indicators → Add indicator → ATR. ערך ATR של 14 תקופות הוא הסטנדרט.",
+      },
+      {
+        type: "warning",
+        content:
+          "ATR גבוה מדי = סיכון גבוה מדי. כלל אצבע: אל תסחר מניה שה-ATR שלה גבוה מ-5% מהמחיר אם אתה מתחיל.",
+      },
+    ],
+    chartDemo: {
+      title: "ATR — תנודתיות נמוכה לגבוהה",
+      description:
+        "שים לב: בחלק הראשון נרות קטנים (ATR נמוך). בחלק האמצעי נרות גדולים (ATR גבוה). זה משפיע על היכן שמים Stop Loss.",
+      chartData: generateATRData(),
+      annotations: [
+        { type: "label", fromIndex: 5, priceLevel: 151, label: "ATR נמוך — נרות קטנים" },
+        { type: "label", fromIndex: 20, priceLevel: 155, label: "ATR גבוה — נרות גדולים" },
+        { type: "support-line", priceLevel: 148, label: "Stop Loss: מחיר - 2×ATR" },
+      ],
+    },
+    exercise: {
+      id: "ex-37",
+      instructions:
+        "סמן נקודת כניסה בתחילת עליית הנרות הגדולים, ו-Stop Loss ב-2 כפול ה-ATR מתחת לכניסה (כ-3$ מתחת לכניסה).",
+      chartData: generateATRData(),
+      expectedMarks: [
+        { type: "entry", candleIndex: 15, priceLevel: 153, tolerance: 2, indexTolerance: 4 },
+        { type: "stop-loss", candleIndex: 15, priceLevel: 149, tolerance: 2, indexTolerance: 8 },
+      ],
+      hints: [
+        "מצא את המקום שבו הנרות מתחילים להיות גדולים — שם כניסה. ה-Stop Loss שם 2×ATR למטה.",
+      ],
+      passingScore: 4,
+    },
+    xpReward: 30,
+    order: 37,
   },
 ];

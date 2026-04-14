@@ -2,15 +2,17 @@
 
 import { useState, useCallback, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { STAGES, getNextLesson } from "@/data/curriculum";
+import { STAGES, getNextLesson, getTotalLessonCount } from "@/data/curriculum";
 import { useProgressStore } from "@/stores/trading-progress-store";
 import { useHydration } from "@/hooks/use-hydration";
 import { TheorySection } from "@/components/lesson/TheorySection";
 import { ChartDemoSection } from "@/components/lesson/ChartDemoSection";
 import { ExerciseSection } from "@/components/lesson/ExerciseSection";
 import { FeedbackSection } from "@/components/lesson/FeedbackSection";
+import { LessonChat } from "@/components/lesson/LessonChat";
 import type { UserMark } from "@/types/chart";
 import type { ExerciseScore } from "@/lib/exercise-validator";
+import type { TheoryBlock } from "@/types/curriculum";
 
 type Tab = "theory" | "chart" | "exercise" | "feedback";
 
@@ -20,6 +22,7 @@ const TAB_CONFIG: { id: Tab; label: string; icon: string }[] = [
   { id: "exercise", label: "תרגיל", icon: "✏️" },
   { id: "feedback", label: "פידבק", icon: "✅" },
 ];
+
 
 export default function LessonPage() {
   const params = useParams<{ stageId: string; lessonId: string }>();
@@ -101,7 +104,7 @@ export default function LessonPage() {
             {completed && <span className="status-completed text-sm">✓</span>}
             <div>
               <p className="text-white/60 text-sm">
-                שיעור {lesson.number} מתוך 35 • {stage.title}
+                שיעור {lesson.number} מתוך {getTotalLessonCount()} • {stage.title}
               </p>
               <h1 className="text-2xl font-bold text-white">
                 {lesson.title}
@@ -116,21 +119,33 @@ export default function LessonPage() {
 
       {/* Tabs */}
       <div className="border-b border-[var(--color-border-light)] bg-white sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto flex">
-          {TAB_CONFIG.map((tab) => (
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <div className="flex">
+            {TAB_CONFIG.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className="flex items-center gap-2 px-5 py-3 text-base font-semibold border-b-3 transition-colors"
+                style={{
+                  borderBottomColor: activeTab === tab.id ? "var(--color-primary)" : "transparent",
+                  color: activeTab === tab.id ? "var(--color-primary)" : "var(--color-text-secondary)",
+                }}
+              >
+                <span>{tab.icon}</span>
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+          {lesson.simulatorScenario && (
             <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className="flex items-center gap-2 px-5 py-3 text-base font-semibold border-b-3 transition-colors"
-              style={{
-                borderBottomColor: activeTab === tab.id ? "var(--color-primary)" : "transparent",
-                color: activeTab === tab.id ? "var(--color-primary)" : "var(--color-text-secondary)",
-              }}
+              onClick={() => router.push(`/simulator?scenario=${lesson.simulatorScenario}`)}
+              className="flex items-center gap-2 px-4 py-2 mr-3 text-sm font-semibold rounded-lg transition-colors"
+              style={{ background: "var(--color-primary)", color: "white" }}
             >
-              <span>{tab.icon}</span>
-              <span>{tab.label}</span>
+              <span>🎮</span>
+              <span>תרגל בסימולטור</span>
             </button>
-          ))}
+          )}
         </div>
       </div>
 
@@ -152,9 +167,23 @@ export default function LessonPage() {
             userMarks={userMarks}
             onNext={handleNext}
             onRetry={handleRetry}
+            lessonTitle={lesson.title}
+            stageTitle={stage.title}
+            theoryContent={lesson.theory
+              .map((b: TheoryBlock) => b.content + (b.items ? "\n" + b.items.join("\n") : ""))
+              .join("\n\n")}
           />
         )}
       </div>
+
+      {/* Floating AI chat — available on all tabs */}
+      <LessonChat
+        lessonTitle={lesson.title}
+        stageTitle={stage.title}
+        theoryContent={lesson.theory
+          .map((b: TheoryBlock) => b.content + (b.items ? "\n" + b.items.join("\n") : ""))
+          .join("\n\n")}
+      />
     </div>
   );
 }

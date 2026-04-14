@@ -5,6 +5,9 @@ import { stage03Lessons } from "./stages/stage-03-candle-patterns";
 import { stage04Lessons } from "./stages/stage-04-chart-patterns";
 import { stage05Lessons } from "./stages/stage-05-strategies";
 import { stage06Lessons } from "./stages/stage-06-risk-psychology";
+import { stage07Lessons } from "./stages/stage-07-professional-prep";
+import { stage08Lessons } from "./stages/stage-08-advanced-daytrading";
+import { stage09Lessons } from "./stages/stage-09-swing-trading";
 
 export const STAGES: Stage[] = [
   {
@@ -71,6 +74,39 @@ export const STAGES: Stage[] = [
     color: "#E91C11",
     lessons: stage06Lessons,
     order: 6,
+    difficulty: "professional",
+  },
+  {
+    id: "stage-07",
+    title: "הכנה מקצועית",
+    titleEnglish: "Professional Preparation",
+    description: "Pre-market, סקאנר, Float, Short Interest, SPY/QQQ, סוגי פקודות, חוק PDT",
+    icon: "🎓",
+    color: "#00BCD4",
+    lessons: stage07Lessons,
+    order: 7,
+    difficulty: "advanced",
+  },
+  {
+    id: "stage-08",
+    title: "אסטרטגיות Day Trading מתקדמות",
+    titleEnglish: "Advanced Day Trading Strategies",
+    description: "Flat Top, HOD Break, Pre-market High, Volume Surge, Power Hour, Parabolic Fade",
+    icon: "⚡",
+    color: "#FF5722",
+    lessons: stage08Lessons,
+    order: 8,
+    difficulty: "advanced",
+  },
+  {
+    id: "stage-09",
+    title: "Swing Trading שבועי",
+    titleEnglish: "Weekly Swing Trading",
+    description: "פריצת Resistance, Pullback ל-MA, Earnings Gap, Breakout Retest, ניהול עסקה",
+    icon: "📈",
+    color: "#4CAF50",
+    lessons: stage09Lessons,
+    order: 9,
     difficulty: "professional",
   },
 ];

@@ -226,6 +226,160 @@ export function generateMomentumScalpData(): OHLCVCandle[] {
 
 export function generateMultiTimeframeData(): OHLCVCandle[] { return generateBaseCandles(60, 155, 0.015, 0.002); }
 
+export function generateFibonacciRetracementData(): OHLCVCandle[] {
+  const up = generateBaseCandles(20, 100, 0.015, 0.006);
+  const peak = up[up.length - 1].close;
+  const retrace = generateBaseCandles(15, peak, 0.012, -0.004);
+  const resumePrice = retrace[retrace.length - 1].close;
+  const resume = generateBaseCandles(12, resumePrice, 0.015, 0.005);
+  const all = [...up, ...retrace, ...resume];
+  fixTimestamps(all); return all;
+}
+
+export function generateATRData(): OHLCVCandle[] {
+  const quiet = generateBaseCandles(15, 150, 0.007, 0);
+  const volatile_ = generateBaseCandles(10, quiet[quiet.length - 1].close, 0.025, 0.001);
+  const quiet2 = generateBaseCandles(12, volatile_[volatile_.length - 1].close, 0.008, 0);
+  const all = [...quiet, ...volatile_, ...quiet2];
+  fixTimestamps(all); return all;
+}
+
+export function generateFlatTopBreakoutData(): OHLCVCandle[] {
+  const base = generateBaseCandles(8, 55, 0.015, 0.003);
+  const flatTop = base[base.length - 1].close;
+  const consolidation: OHLCVCandle[] = [];
+  let p = flatTop;
+  for (let i = 0; i < 12; i++) {
+    const open = p;
+    const close = Math.min(flatTop + 0.2, Math.max(flatTop - 1.5, p + (Math.random() - 0.55) * 0.8));
+    consolidation.push({ timestamp: 0, open: Number(open.toFixed(2)), high: Number(Math.min(flatTop + 0.3, Math.max(open, close) + 0.2).toFixed(2)), low: Number((Math.min(open, close) - 0.15).toFixed(2)), close: Number(close.toFixed(2)), volume: Math.round(randomBetween(80000, 180000)) });
+    p = close;
+  }
+  const breakoutOpen = flatTop + 0.1;
+  const breakoutClose = flatTop + 2.5;
+  consolidation.push({ timestamp: 0, open: Number(breakoutOpen.toFixed(2)), high: Number((breakoutClose + 0.3).toFixed(2)), low: Number((breakoutOpen - 0.1).toFixed(2)), close: Number(breakoutClose.toFixed(2)), volume: Math.round(randomBetween(600000, 1200000)) });
+  const continuation = generateBaseCandles(8, breakoutClose, 0.015, 0.004);
+  const all = [...base, ...consolidation, ...continuation];
+  fixTimestamps(all); return all;
+}
+
+export function generateHODBreakData(): OHLCVCandle[] {
+  const morning = generateBaseCandles(10, 80, 0.015, 0.003);
+  const hod = morning[morning.length - 1].close;
+  const pullback = generateBaseCandles(8, hod, 0.012, -0.002);
+  const breakout = generateBaseCandles(10, pullback[pullback.length - 1].close, 0.018, 0.007);
+  const all = [...morning, ...pullback, ...breakout];
+  fixTimestamps(all, new Date(2024, 0, 15, 9, 30).getTime()); return all;
+}
+
+export function generatePremarketHighBreakData(): OHLCVCandle[] {
+  const premarketLow: OHLCVCandle[] = [];
+  let p = 40;
+  const preBase = new Date(2024, 0, 15, 8, 0).getTime();
+  for (let i = 0; i < 8; i++) {
+    const close = p + randomBetween(0.05, 0.6);
+    premarketLow.push({ timestamp: preBase + i * 5 * 60 * 1000, open: Number(p.toFixed(2)), high: Number((close + 0.2).toFixed(2)), low: Number((p - 0.1).toFixed(2)), close: Number(close.toFixed(2)), volume: Math.round(randomBetween(50000, 150000)) });
+    p = close;
+  }
+  const pmHigh = p;
+  const openCandles = generateBaseCandles(5, pmHigh - 0.5, 0.01, 0);
+  const breakOpen = pmHigh - 0.3;
+  const breakClose = pmHigh + 1.8;
+  const breakCandle: OHLCVCandle = { timestamp: 0, open: Number(breakOpen.toFixed(2)), high: Number((breakClose + 0.4).toFixed(2)), low: Number((breakOpen - 0.1).toFixed(2)), close: Number(breakClose.toFixed(2)), volume: Math.round(randomBetween(500000, 900000)) };
+  const continuation = generateBaseCandles(10, breakClose, 0.015, 0.004);
+  const all = [...premarketLow, ...openCandles, breakCandle, ...continuation];
+  fixTimestamps(all, preBase); return all;
+}
+
+export function generateVolumeSurgeData(): OHLCVCandle[] {
+  const quiet = generateBaseCandles(12, 22, 0.008, 0);
+  const surgeCandles: OHLCVCandle[] = [];
+  let p = quiet[quiet.length - 1].close;
+  for (let i = 0; i < 6; i++) {
+    const open = p;
+    const close = p + randomBetween(0.4, 1.1);
+    surgeCandles.push({ timestamp: 0, open: Number(open.toFixed(2)), high: Number((close + 0.2).toFixed(2)), low: Number((open - 0.05).toFixed(2)), close: Number(close.toFixed(2)), volume: Math.round(randomBetween(800000, 2000000)) });
+    p = close;
+  }
+  const cool = generateBaseCandles(10, p, 0.015, -0.001);
+  const all = [...quiet, ...surgeCandles, ...cool];
+  fixTimestamps(all); return all;
+}
+
+export function generatePowerHourData(): OHLCVCandle[] {
+  const earlySession = generateBaseCandles(20, 150, 0.01, 0.001);
+  const midday = generateBaseCandles(15, earlySession[earlySession.length - 1].close, 0.007, 0);
+  const powerHour = generateBaseCandles(12, midday[midday.length - 1].close, 0.018, 0.005);
+  const all = [...earlySession, ...midday, ...powerHour];
+  fixTimestamps(all, new Date(2024, 0, 15, 9, 30).getTime()); return all;
+}
+
+export function generateParabolicFadeData(): OHLCVCandle[] {
+  const base = generateBaseCandles(6, 15, 0.02, 0.003);
+  const parabolic: OHLCVCandle[] = [];
+  let p = base[base.length - 1].close;
+  for (let i = 0; i < 10; i++) {
+    const boost = 0.04 * (1 + i * 0.15);
+    const open = p;
+    const close = p * (1 + boost);
+    parabolic.push({ timestamp: 0, open: Number(open.toFixed(2)), high: Number((close + p * 0.01).toFixed(2)), low: Number((open * 0.995).toFixed(2)), close: Number(close.toFixed(2)), volume: Math.round(randomBetween(300000, 800000) * (1 + i * 0.2)) });
+    p = close;
+  }
+  const peak = p;
+  const fade = generateBaseCandles(15, peak, 0.025, -0.008);
+  const all = [...base, ...parabolic, ...fade];
+  fixTimestamps(all); return all;
+}
+
+export function generateSwingBreakoutData(): OHLCVCandle[] {
+  const base = generateBaseCandles(18, 200, 0.01, 0);
+  const resistanceLevel = base[base.length - 1].close * 1.04;
+  const consol: OHLCVCandle[] = [];
+  let p = base[base.length - 1].close;
+  for (let i = 0; i < 14; i++) {
+    const close = Math.min(resistanceLevel + 0.3, Math.max(p * 0.975, p + (Math.random() - 0.5) * p * 0.008));
+    consol.push({ timestamp: 0, open: Number(p.toFixed(2)), high: Number(Math.min(resistanceLevel + 0.5, Math.max(p, close) + p * 0.003).toFixed(2)), low: Number((Math.min(p, close) - p * 0.003).toFixed(2)), close: Number(close.toFixed(2)), volume: Math.round(randomBetween(100000, 250000)) });
+    p = close;
+  }
+  const brkOpen = resistanceLevel * 0.999;
+  const brkClose = resistanceLevel * 1.018;
+  consol.push({ timestamp: 0, open: Number(brkOpen.toFixed(2)), high: Number((brkClose * 1.005).toFixed(2)), low: Number((brkOpen * 0.997).toFixed(2)), close: Number(brkClose.toFixed(2)), volume: Math.round(randomBetween(600000, 1100000)) });
+  const continuation = generateBaseCandles(14, brkClose, 0.012, 0.003);
+  const all = [...base, ...consol, ...continuation];
+  fixTimestamps(all); return all;
+}
+
+export function generateSwingPullbackData(): OHLCVCandle[] {
+  const uptrend = generateBaseCandles(18, 180, 0.014, 0.004);
+  const peak = uptrend[uptrend.length - 1].close;
+  const pullback = generateBaseCandles(12, peak, 0.012, -0.003);
+  const resumePrice = pullback[pullback.length - 1].close;
+  const resume = generateBaseCandles(14, resumePrice, 0.014, 0.004);
+  const all = [...uptrend, ...pullback, ...resume];
+  fixTimestamps(all); return all;
+}
+
+export function generateWeeklyGapData(): OHLCVCandle[] {
+  const prevWeek = generateBaseCandles(10, 120, 0.01, 0.001);
+  const gapOpen = prevWeek[prevWeek.length - 1].close * 1.08;
+  const firstDay = generateBaseCandles(8, gapOpen, 0.015, 0.002);
+  const retest = generateBaseCandles(8, firstDay[firstDay.length - 1].close, 0.012, -0.001);
+  const breakup = generateBaseCandles(12, retest[retest.length - 1].close, 0.013, 0.004);
+  const all = [...prevWeek, ...firstDay, ...retest, ...breakup];
+  fixTimestamps(all); return all;
+}
+
+export function generateBreakoutRetestData(): OHLCVCandle[] {
+  const pre = generateBaseCandles(10, 250, 0.01, 0.002);
+  const brkLevel = pre[pre.length - 1].close * 1.03;
+  const breakoutCandle: OHLCVCandle = { timestamp: 0, open: Number((brkLevel * 0.998).toFixed(2)), high: Number((brkLevel * 1.015).toFixed(2)), low: Number((brkLevel * 0.995).toFixed(2)), close: Number((brkLevel * 1.012).toFixed(2)), volume: 900000 };
+  const runup = generateBaseCandles(6, brkLevel * 1.012, 0.012, 0.003);
+  const retest = generateBaseCandles(8, runup[runup.length - 1].close, 0.012, -0.003);
+  const retestBounce = generateBaseCandles(12, retest[retest.length - 1].close, 0.013, 0.004);
+  const all = [...pre, breakoutCandle, ...runup, ...retest, ...retestBounce];
+  fixTimestamps(all); return all;
+}
+
 export function generateRiskManagementData(): OHLCVCandle[] {
   const all = [...generateBaseCandles(10, 100, 0.01, 0), ...generateBaseCandles(15, 101, 0.015, 0.003), ...generateBaseCandles(10, 106, 0.015, -0.002)];
   fixTimestamps(all); return all;

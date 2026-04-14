@@ -1,6 +1,21 @@
 import type { OHLCVCandle } from "@/types/chart";
 
-export type SimulatorScenario = "trending-up" | "trending-down" | "volatile" | "breakout" | "random";
+export type SimulatorScenario =
+  | "trending-up"
+  | "trending-down"
+  | "volatile"
+  | "breakout"
+  | "random"
+  | "flat-top-breakout"
+  | "hod-momentum"
+  | "premarket-gap"
+  | "volume-surge"
+  | "power-hour"
+  | "parabolic-fade"
+  | "swing-breakout"
+  | "swing-pullback"
+  | "orb-day"
+  | "vwap-bounce-day";
 
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
@@ -120,12 +135,227 @@ function generateRandom(count: number): OHLCVCandle[] {
   return candles;
 }
 
+function generateFlatTopBreakout(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(45, 70);
+  const baseTime = new Date(2024, 0, 15, 9, 30).getTime();
+  const flatTop = price * randomBetween(1.04, 1.08);
+  const consolidationEnd = Math.floor(count * 0.55);
+  for (let i = 0; i < count; i++) {
+    if (i < consolidationEnd) {
+      const drift = price > flatTop - 0.3 ? -0.003 : 0.002;
+      const change = price * 0.01 * (Math.random() - 0.5 + drift);
+      const close = Math.min(flatTop + 0.1, price + change);
+      candles.push(buildCandle(baseTime, i, price, close, 0.5, 180000));
+      price = close;
+    } else if (i === consolidationEnd) {
+      const close = flatTop + price * 0.025;
+      const c = buildCandle(baseTime, i, price, close, 0.3, 900000);
+      c.volume = Math.round(c.volume * 3);
+      candles.push(c);
+      price = close;
+    } else {
+      const close = price + price * 0.008 * randomBetween(0, 1.2);
+      candles.push(buildCandle(baseTime, i, price, close, 0.6, 350000));
+      price = close;
+    }
+  }
+  return candles;
+}
+
+function generateHodMomentum(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(80, 130);
+  const baseTime = new Date(2024, 0, 15, 9, 30).getTime();
+  for (let i = 0; i < count; i++) {
+    const phase = i / count;
+    const drift = phase < 0.4 ? 0.6 : phase < 0.6 ? 0.1 : 0.4;
+    const change = price * 0.015 * (Math.random() * drift + 0.1);
+    const close = price + change;
+    const vol = phase > 0.55 && phase < 0.65 ? 800000 : 300000;
+    candles.push(buildCandle(baseTime, i, price, close, 0.5, vol));
+    price = close;
+  }
+  return candles;
+}
+
+function generatePremarketGap(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(60, 100);
+  const baseTime = new Date(2024, 0, 15, 9, 0).getTime();
+  const gapSize = price * randomBetween(0.06, 0.12);
+  for (let i = 0; i < 8; i++) {
+    const change = price * 0.008 * (Math.random() - 0.4);
+    const close = price + change;
+    candles.push(buildCandle(baseTime, i, price, close, 0.4, 150000));
+    price = close;
+  }
+  price += gapSize;
+  for (let i = 8; i < count; i++) {
+    const pullback = i < 15 ? -0.1 : 0.3;
+    const change = price * 0.015 * (Math.random() - 0.5 + pullback);
+    const close = Math.max(price * 0.97, price + change);
+    candles.push(buildCandle(baseTime, i, price, close, 0.7, i < 15 ? 600000 : 300000));
+    price = close;
+  }
+  return candles;
+}
+
+function generateVolumeSurge(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(20, 50);
+  const baseTime = new Date(2024, 0, 15, 9, 30).getTime();
+  const surgeStart = Math.floor(count * 0.35);
+  const surgeEnd = surgeStart + 6;
+  for (let i = 0; i < count; i++) {
+    const inSurge = i >= surgeStart && i < surgeEnd;
+    const drift = inSurge ? 0.7 : 0;
+    const vol = inSurge ? randomBetween(1200000, 2500000) : randomBetween(100000, 300000);
+    const change = price * (inSurge ? 0.025 : 0.008) * (Math.random() - 0.5 + drift);
+    const close = price + change;
+    candles.push(buildCandle(baseTime, i, price, close, inSurge ? 0.5 : 0.8, vol));
+    price = close;
+  }
+  return candles;
+}
+
+function generatePowerHour(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(100, 180);
+  const baseTime = new Date(2024, 0, 15, 9, 30).getTime();
+  for (let i = 0; i < count; i++) {
+    const phase = i / count;
+    const drift = phase < 0.5 ? 0 : phase < 0.7 ? -0.1 : 0.5;
+    const vol = phase > 0.7 ? 500000 : 250000;
+    const change = price * 0.012 * (Math.random() - 0.5 + drift);
+    const close = price + change;
+    candles.push(buildCandle(baseTime, i, price, close, 0.7, vol));
+    price = close;
+  }
+  return candles;
+}
+
+function generateParabolicFade(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(10, 30);
+  const baseTime = new Date(2024, 0, 15, 9, 30).getTime();
+  const peakIndex = Math.floor(count * 0.45);
+  for (let i = 0; i < count; i++) {
+    const isPre = i < peakIndex;
+    const drift = isPre ? 1.0 * (1 - i / peakIndex * 0.3) : -0.8;
+    const vol = isPre ? randomBetween(400000, 1000000) * (1 + i / peakIndex) : randomBetween(200000, 600000);
+    const change = price * (isPre ? 0.03 : 0.025) * (Math.random() * 0.4 + drift);
+    const close = Math.max(price * 0.5, price + change);
+    candles.push(buildCandle(baseTime, i, price, close, 0.8, vol));
+    price = close;
+  }
+  return candles;
+}
+
+function generateSwingBreakout(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(150, 250);
+  const baseTime = new Date(2024, 0, 15, 9, 30).getTime();
+  const resistance = price * randomBetween(1.05, 1.10);
+  const breakIndex = Math.floor(count * 0.60);
+  for (let i = 0; i < count; i++) {
+    if (i < breakIndex) {
+      const drift = price > resistance - 1 ? -0.002 : 0.001;
+      const change = price * 0.008 * (Math.random() - 0.5 + drift);
+      const close = Math.min(resistance + 0.2, price + change);
+      candles.push(buildCandle(baseTime, i, price, close, 0.4, 200000));
+      price = close;
+    } else if (i === breakIndex) {
+      const close = resistance + price * 0.015;
+      const c = buildCandle(baseTime, i, price, close, 0.3, 700000);
+      c.volume = Math.round(c.volume * 2.5);
+      candles.push(c);
+      price = close;
+    } else {
+      const close = price + price * 0.006 * randomBetween(0.1, 1.0);
+      candles.push(buildCandle(baseTime, i, price, close, 0.6, 350000));
+      price = close;
+    }
+  }
+  return candles;
+}
+
+function generateSwingPullback(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(120, 200);
+  const baseTime = new Date(2024, 0, 15, 9, 30).getTime();
+  const maLevel = price;
+  for (let i = 0; i < count; i++) {
+    const phase = i / count;
+    const drift = phase < 0.3 ? 0.4 : phase < 0.55 ? -0.3 : 0.35;
+    const distToMa = price - (maLevel + phase * maLevel * 0.05);
+    const maForce = distToMa < 0 ? 0.003 : 0;
+    const change = price * 0.012 * (Math.random() - 0.5 + drift + maForce);
+    const close = price + change;
+    candles.push(buildCandle(baseTime, i, price, close, 0.6, 300000));
+    price = close;
+  }
+  return candles;
+}
+
+function generateOrbDay(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(100, 160);
+  const baseTime = new Date(2024, 0, 15, 9, 30).getTime();
+  const orbHigh = price * 1.012;
+  for (let i = 0; i < count; i++) {
+    if (i < 4) {
+      const change = price * 0.006 * (Math.random() - 0.5);
+      const close = price + change;
+      candles.push(buildCandle(baseTime, i, price, close, 0.6, 250000));
+      price = close;
+    } else if (i === 4) {
+      const close = orbHigh + price * 0.01;
+      const c = buildCandle(baseTime, i, price, close, 0.3, 800000);
+      c.volume = Math.round(c.volume * 2);
+      candles.push(c);
+      price = close;
+    } else {
+      const close = price + price * 0.008 * randomBetween(0.1, 0.9);
+      candles.push(buildCandle(baseTime, i, price, close, 0.5, 350000));
+      price = close;
+    }
+  }
+  return candles;
+}
+
+function generateVwapBounceDay(count: number): OHLCVCandle[] {
+  const candles: OHLCVCandle[] = [];
+  let price = randomBetween(140, 200);
+  const vwap = price * randomBetween(0.97, 1.0);
+  const baseTime = new Date(2024, 0, 15, 9, 30).getTime();
+  for (let i = 0; i < count; i++) {
+    const distToVwap = price - vwap;
+    const drift = distToVwap > 4 ? -0.003 : distToVwap < -1 ? 0.005 : 0.002;
+    const change = price * 0.012 * (Math.random() - 0.5 + drift);
+    const close = price + change;
+    candles.push(buildCandle(baseTime, i, price, close, 0.6, 300000));
+    price = close;
+  }
+  return candles;
+}
+
 const SCENARIO_GENERATORS: Record<SimulatorScenario, (count: number) => OHLCVCandle[]> = {
   "trending-up": generateTrendingUp,
   "trending-down": generateTrendingDown,
   "volatile": generateVolatile,
   "breakout": generateBreakout,
   "random": generateRandom,
+  "flat-top-breakout": generateFlatTopBreakout,
+  "hod-momentum": generateHodMomentum,
+  "premarket-gap": generatePremarketGap,
+  "volume-surge": generateVolumeSurge,
+  "power-hour": generatePowerHour,
+  "parabolic-fade": generateParabolicFade,
+  "swing-breakout": generateSwingBreakout,
+  "swing-pullback": generateSwingPullback,
+  "orb-day": generateOrbDay,
+  "vwap-bounce-day": generateVwapBounceDay,
 };
 
 export function generateSimulatorCandles(scenario: SimulatorScenario, count = 100): OHLCVCandle[] {
