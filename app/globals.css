@@ -460,3 +460,57 @@ p, span, li, a, label, td, th {
 .stagger-4 { animation-delay: 0.2s; }
 .stagger-5 { animation-delay: 0.25s; }
 .stagger-6 { animation-delay: 0.3s; }
+
+/* ===== PRINT / PDF EXPORT ===== */
+@media print {
+  /* Hide everything except lesson content */
+  header,
+  nav,
+  .sticky,
+  button,
+  [data-no-print],
+  [class*="LessonChat"],
+  [class*="chat"] {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: #10162F !important;
+    font-family: "Heebo", Arial, sans-serif;
+    direction: rtl;
+  }
+
+  .print-content {
+    display: block !important;
+  }
+
+  .section-dark {
+    background: #10162F !important;
+    color: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .card-brutalist {
+    border: 2px solid #10162F !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+
+  .bg-purple-50 {
+    background: #f5f3ff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    page-break-inside: avoid;
+  }
+
+  svg { page-break-inside: avoid; }
+
+  a { text-decoration: none !important; }
+
+  @page {
+    margin: 1.5cm;
+    size: A4;
+  }
+}

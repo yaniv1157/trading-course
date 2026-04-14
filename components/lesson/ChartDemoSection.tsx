@@ -20,6 +20,7 @@ export function ChartDemoSection({ demo, onComplete }: ChartDemoSectionProps) {
         candles={demo.chartData}
         annotations={demo.annotations}
         indicators={demo.indicators}
+        allowDrawing={true}
       />
 
       <button onClick={onComplete} className="btn-yellow mt-4 text-lg">

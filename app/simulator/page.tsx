@@ -1,18 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CandlestickChart } from "@/components/chart/CandlestickChart";
 import { useSimulatorStore, type TradeRecord } from "@/stores/simulator-store";
 import type { SimulatorScenario } from "@/lib/simulator-data";
 import type { ChartAnnotation } from "@/types/chart";
 
-const SCENARIOS: { value: SimulatorScenario; label: string }[] = [
+const SCENARIOS: { value: SimulatorScenario; label: string; group?: string }[] = [
   { value: "trending-up", label: "מגמת עלייה" },
   { value: "trending-down", label: "מגמת ירידה" },
   { value: "volatile", label: "תנודתיות גבוהה" },
-  { value: "breakout", label: "פריצה" },
+  { value: "breakout", label: "פריצה כללית" },
   { value: "random", label: "אקראי" },
+  { value: "orb-day", label: "פריצת טווח פתיחה", group: "Day Trading" },
+  { value: "vwap-bounce-day", label: "קפיצה מ-VWAP", group: "Day Trading" },
+  { value: "flat-top-breakout", label: "Flat Top Breakout", group: "Day Trading" },
+  { value: "hod-momentum", label: "מומנטום HOD", group: "Day Trading" },
+  { value: "premarket-gap", label: "פריצת גאפ פרה-מארקט", group: "Day Trading" },
+  { value: "volume-surge", label: "Volume Surge", group: "Day Trading" },
+  { value: "power-hour", label: "Power Hour", group: "Day Trading" },
+  { value: "parabolic-fade", label: "Parabolic Fade", group: "Day Trading" },
+  { value: "swing-breakout", label: "פריצת Swing", group: "Swing Trading" },
+  { value: "swing-pullback", label: "Pullback ל-MA (Swing)", group: "Swing Trading" },
 ];
 
 const SPEED_OPTIONS = [
@@ -34,6 +44,7 @@ function formatPnl(value: number): string {
 
 export default function SimulatorPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [customShares, setCustomShares] = useState<string>("");
   const [selectedShares, setSelectedShares] = useState<number>(10);
@@ -73,12 +84,14 @@ export default function SimulatorPage() {
     };
   }, [isPlaying, speed, isFinished, advanceCandle]);
 
-  // Start first simulation on mount
+  // Start first simulation on mount — use ?scenario= param if provided
   useEffect(() => {
-    if (candles.length === 0) {
-      startSimulation("trending-up");
-    }
-  }, [candles.length, startSimulation]);
+    const scenarioParam = searchParams.get("scenario") as SimulatorScenario | null;
+    const validScenarios = SCENARIOS.map((s) => s.value);
+    const initial = scenarioParam && validScenarios.includes(scenarioParam) ? scenarioParam : "trending-up";
+    startSimulation(initial);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const visibleCandles = candles.slice(0, visibleCandleCount);
   const currentPrice = visibleCandles.length > 0 ? visibleCandles[visibleCandles.length - 1].close : 0;

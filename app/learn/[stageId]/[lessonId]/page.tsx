@@ -100,19 +100,31 @@ export default function LessonPage() {
           <button onClick={() => router.push(`/learn/${stage.id}`)} className="text-white/60 hover:text-white text-base mb-2 inline-block">
             ← חזרה ל{stage.title}
           </button>
-          <div className="flex items-center gap-3">
-            {completed && <span className="status-completed text-sm">✓</span>}
-            <div>
-              <p className="text-white/60 text-sm">
-                שיעור {lesson.number} מתוך {getTotalLessonCount()} • {stage.title}
-              </p>
-              <h1 className="text-2xl font-bold text-white">
-                {lesson.title}
-                {lesson.titleEnglish && (
-                  <span className="ltr-inline text-white/50 text-lg mr-2">({lesson.titleEnglish})</span>
-                )}
-              </h1>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {completed && <span className="status-completed text-sm">✓</span>}
+              <div>
+                <p className="text-white/60 text-sm">
+                  שיעור {lesson.number} מתוך {getTotalLessonCount()} • {stage.title}
+                </p>
+                <h1 className="text-2xl font-bold text-white">
+                  {lesson.title}
+                  {lesson.titleEnglish && (
+                    <span className="ltr-inline text-white/50 text-lg mr-2">({lesson.titleEnglish})</span>
+                  )}
+                </h1>
+              </div>
             </div>
+            <button
+              data-no-print
+              onClick={() => window.print()}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold transition-opacity hover:opacity-80 flex-shrink-0"
+              style={{ background: "rgba(255,255,255,0.1)", color: "white", border: "1px solid rgba(255,255,255,0.2)" }}
+              title="ייצא כ-PDF"
+            >
+              <span>📄</span>
+              <span className="hidden sm:inline">ייצוא PDF</span>
+            </button>
           </div>
         </div>
       </div>

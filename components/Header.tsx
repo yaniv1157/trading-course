@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/learn", label: "קורס", icon: "📈" },
   { href: "/dashboard", label: "התקדמות", icon: "📊" },
   { href: "/simulator", label: "סימולטור", icon: "🎮" },
+  { href: "/flashcards", label: "כרטיסיות", icon: "🃏" },
   { href: "/glossary", label: "מילון", icon: "📖" },
 ];
 

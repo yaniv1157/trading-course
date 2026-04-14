@@ -1,6 +1,7 @@
 "use client";
 
 import type { TheoryBlock } from "@/types/curriculum";
+import { TermTooltip } from "./TermTooltip";
 
 interface TheorySectionProps {
   blocks: TheoryBlock[];
@@ -61,16 +62,7 @@ export function TheorySection({ blocks, onComplete }: TheorySectionProps) {
           )}
 
           {block.type === "term" && (
-            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-              <p className="font-bold text-lg text-purple-900">
-                {block.content}
-                {block.termEnglish && (
-                  <span className="ltr-inline text-purple-600 font-normal mr-2">
-                    ({block.termEnglish})
-                  </span>
-                )}
-              </p>
-            </div>
+            <TermTooltip term={block.content} termEnglish={block.termEnglish} />
           )}
         </div>
       ))}
